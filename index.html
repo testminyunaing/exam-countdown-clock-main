@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exam Countdown Timer</title>
+    <meta name="description" content="A simple countdown timer for your next exam." />
+    <meta name="author" content="default" />
+    <meta property="og:title" content="Exam Countdown Timer" />
+    <meta property="og:description" content="A simple countdown timer for your next exam." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --fg: #0b1220;
+        --muted: #5b6677;
+        --border: #e4e7ec;
+        --card: #ffffff;
+        --surface: #f7f8fa;
+        --primary: #1f2937;
+        --primary-fg: #ffffff;
+        --ring: #94a3b8;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      main { min-height: 100vh; }
+      .container {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 24px;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      header { margin-bottom: 40px; }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0;
+      }
+      h1 {
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin: 8px 0 0;
+      }
+      .target {
+        margin-top: 8px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .card {
+        border: 1px solid var(--border);
+        background: var(--card);
+        border-radius: 16px;
+        padding: 32px 24px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+      @media (min-width: 640px) {
+        .grid { grid-template-columns: repeat(4, 1fr); }
+        h1 { font-size: 36px; }
+      }
+      .cell {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+      }
+      .cell .value {
+        font-size: 40px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (min-width: 640px) { .cell .value { font-size: 48px; } }
+      .cell .label {
+        margin-top: 4px;
+        font-size: 11px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .finished { text-align: center; padding: 24px 0; }
+      .finished .big { font-size: 24px; font-weight: 600; }
+      .finished .sub { color: var(--muted); margin-top: 8px; }
+
+      section.settings { margin-top: 40px; }
+      h2 { font-size: 18px; font-weight: 600; margin: 0; }
+      .fields {
+        margin-top: 16px;
+        display: grid;
+        gap: 16px;
+      }
+      @media (min-width: 640px) { .fields { grid-template-columns: 1fr 1fr; } }
+      label.field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 14px;
+      }
+      label.field span { font-weight: 500; }
+      input {
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 12px;
+        outline: none;
+        transition: box-shadow 0.15s, border-color 0.15s;
+      }
+      input:focus { border-color: var(--ring); box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.25); }
+      footer {
+        margin-top: auto;
+        padding-top: 48px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="container">
+        <header>
+          <p class="eyebrow">Countdown</p>
+          <h1 id="display-name">Final Exam</h1>
+          <p class="target" id="target-text"></p>
+        </header>
+
+        <section class="card" id="countdown-card">
+          <div class="grid" id="countdown-grid">
+            <div class="cell"><div class="value" id="v-days">00</div><div class="label">Days</div></div>
+            <div class="cell"><div class="value" id="v-hours">00</div><div class="label">Hours</div></div>
+            <div class="cell"><div class="value" id="v-minutes">00</div><div class="label">Minutes</div></div>
+            <div class="cell"><div class="value" id="v-seconds">00</div><div class="label">Seconds</div></div>
+          </div>
+          <div class="finished" id="finished" style="display:none">
+            <div class="big">Time's up.</div>
+            <div class="sub">Good luck on your exam.</div>
+          </div>
+        </section>
+
+        <section class="settings">
+          <h2>Settings</h2>
+          <div class="fields">
+            <label class="field">
+              <span>Exam name</span>
+              <input type="text" id="input-name" placeholder="e.g. Calculus Midterm" />
+            </label>
+            <label class="field">
+              <span>Exam date &amp; time</span>
+              <input type="datetime-local" id="input-target" />
+            </label>
+          </div>
+        </section>
+
+        <footer>Stay focused. One day at a time.</footer>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = "exam-countdown:v1";
+        var nameEl = document.getElementById("input-name");
+        var targetEl = document.getElementById("input-target");
+        var displayName = document.getElementById("display-name");
+        var targetText = document.getElementById("target-text");
+        var grid = document.getElementById("countdown-grid");
+        var finished = document.getElementById("finished");
+        var vDays = document.getElementById("v-days");
+        var vHours = document.getElementById("v-hours");
+        var vMinutes = document.getElementById("v-minutes");
+        var vSeconds = document.getElementById("v-seconds");
+
+        function pad(n) { return String(n).padStart(2, "0"); }
+
+        function defaultTarget() {
+          var d = new Date();
+          d.setDate(d.getDate() + 30);
+          d.setHours(9, 0, 0, 0);
+          return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate())
+            + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        }
+
+        var state = { name: "Final Exam", target: defaultTarget() };
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.name) state.name = parsed.name;
+            if (parsed && parsed.target) state.target = parsed.target;
+          }
+        } catch (e) {}
+
+        nameEl.value = state.name;
+        targetEl.value = state.target;
+
+        function save() {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function render() {
+          displayName.textContent = state.name.trim() || "Your Exam";
+          var t = new Date(state.target).getTime();
+          if (!isFinite(t)) {
+            targetText.textContent = "";
+            grid.style.display = "none";
+            finished.style.display = "block";
+            finished.querySelector(".big").textContent = "Pick a valid date and time.";
+            finished.querySelector(".sub").textContent = "";
+            return;
+          }
+          targetText.textContent = "Target: " + new Date(t).toLocaleString();
+          var diff = Math.max(0, t - Date.now());
+          if (diff === 0) {
+            grid.style.display = "none";
+            finished.style.display = "block";
+            finished.querySelector(".big").textContent = "Time's up.";
+            finished.querySelector(".sub").textContent = "Good luck on your exam.";
+            return;
+          }
+          grid.style.display = "";
+          finished.style.display = "none";
+          var days = Math.floor(diff / 86400000);
+          var hours = Math.floor((diff % 86400000) / 3600000);
+          var minutes = Math.floor((diff % 3600000) / 60000);
+          var seconds = Math.floor((diff % 60000) / 1000);
+          vDays.textContent = pad(days);
+          vHours.textContent = pad(hours);
+          vMinutes.textContent = pad(minutes);
+          vSeconds.textContent = pad(seconds);
+        }
+
+        nameEl.addEventListener("input", function () {
+          state.name = nameEl.value;
+          save();
+          render();
+        });
+        targetEl.addEventListener("input", function () {
+          state.target = targetEl.value;
+          save();
+          render();
+        });
+
+        render();
+        setInterval(render, 1000);
+      })();
+    </script>
+  </body>
+</html>
